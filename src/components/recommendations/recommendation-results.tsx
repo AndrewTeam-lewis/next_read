@@ -1,13 +1,20 @@
 'use client';
 
 import { useFormStatus } from 'react-dom';
+import Image from 'next/image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { BookOpenCheck, Search } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 
+type Recommendation = {
+  title: string;
+  author: string;
+  coverUrl: string;
+};
+
 type RecommendationResultsProps = {
   state: {
-    recommendations?: string[];
+    recommendations?: Recommendation[];
     error?: string;
     timestamp?: number;
   };
@@ -24,12 +31,12 @@ export default function RecommendationResults({ state }: RecommendationResultsPr
           Your Next Read
         </CardTitle>
       </CardHeader>
-      <CardContent className="h-96 overflow-y-auto">
+      <CardContent className="h-[32rem] overflow-y-auto">
         {pending && (
           <div className="space-y-4">
             {[...Array(5)].map((_, i) => (
               <div key={i} className="flex items-center space-x-4">
-                <Skeleton className="h-12 w-12 rounded-full" />
+                <Skeleton className="h-24 w-16 rounded-md" />
                 <div className="space-y-2">
                   <Skeleton className="h-4 w-[200px]" />
                   <Skeleton className="h-4 w-[150px]" />
@@ -41,8 +48,21 @@ export default function RecommendationResults({ state }: RecommendationResultsPr
         {!pending && state.recommendations && state.recommendations.length > 0 && (
           <ul className="space-y-4">
             {state.recommendations.map((rec, index) => (
-              <li key={index} className="p-4 bg-secondary/50 rounded-lg">
-                <p className="font-semibold">{rec}</p>
+              <li key={index} className="flex items-start gap-4 p-4 bg-secondary/50 rounded-lg">
+                <div className="flex-shrink-0">
+                   <Image
+                      src={rec.coverUrl}
+                      alt={`Cover of ${rec.title}`}
+                      width={64}
+                      height={96}
+                      className="rounded-md shadow-md"
+                      unoptimized // Since URLs can come from Google Books directly
+                    />
+                </div>
+                <div>
+                    <p className="font-semibold">{rec.title}</p>
+                    <p className="text-sm text-muted-foreground">{rec.author}</p>
+                </div>
               </li>
             ))}
           </ul>

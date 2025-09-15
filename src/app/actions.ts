@@ -4,14 +4,17 @@ import { z } from 'zod';
 import {
   getQuickBookRecommendations,
   QuickBookRecommendationsInput,
+  QuickBookRecommendationsOutput,
 } from '@/ai/flows/quick-book-recommendations';
 import {
   getPersonalizedRecommendations,
   PersonalizedRecommendationsInput,
+  PersonalizedRecommendationsOutput,
 } from '@/ai/flows/personalized-book-recommendations';
 import {
   getBookClubRecommendations,
   BookClubRecommendationsInput,
+  BookClubRecommendationsOutput,
 } from '@/ai/flows/book-club-recommendations';
 import {
   scanBookshelf,
@@ -39,7 +42,7 @@ const bookClubRecsSchema = z.object({
 });
 
 type RecommendationState = {
-  recommendations?: string[];
+  recommendations?: QuickBookRecommendationsOutput['recommendations'];
   error?: string;
   timestamp?: number;
 };

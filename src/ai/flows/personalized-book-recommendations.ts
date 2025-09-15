@@ -11,6 +11,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import { getBookDetails } from '../tools/book-details-tool';
 
 const PersonalizedRecommendationsInputSchema = z.object({
   bookshelf: z.array(
@@ -23,10 +24,14 @@ const PersonalizedRecommendationsInputSchema = z.object({
 
 export type PersonalizedRecommendationsInput = z.infer<typeof PersonalizedRecommendationsInputSchema>;
 
+const RecommendedBookSchema = z.object({
+    title: z.string().describe('The title of the recommended book.'),
+    author: z.string().describe("The author of the recommended book."),
+    coverUrl: z.string().url().describe('The URL for the book cover image.'),
+});
+
 const PersonalizedRecommendationsOutputSchema = z.object({
-  recommendations: z.array(
-    z.string().describe('A recommended book title.')
-  ).describe('A list of personalized book recommendations.'),
+  recommendations: z.array(RecommendedBookSchema).describe('A list of personalized book recommendations with details.'),
 });
 
 export type PersonalizedRecommendationsOutput = z.infer<typeof PersonalizedRecommendationsOutputSchema>;
@@ -37,9 +42,16 @@ export async function getPersonalizedRecommendations(input: PersonalizedRecommen
 
 const personalizedRecommendationsPrompt = ai.definePrompt({
   name: 'personalizedRecommendationsPrompt',
-  input: {schema: PersonalizedRecommendationsInputSchema},
-  output: {schema: PersonalizedRecommendationsOutputSchema},
-  prompt: `You are a book recommendation expert. Given a user's bookshelf and selected filters, you will provide personalized book recommendations.
+  input: {schema: z.object({
+    bookshelf: z.array(z.string()),
+    publicationYear: z.number().optional(),
+    bookLength: z.string().optional(),
+    vibe: z.string().optional(),
+  })},
+  output: {schema: z.object({
+    recommendations: z.array(z.string()).describe("A list of recommended book titles, and nothing else.")
+  })},
+  prompt: `You are a book recommendation expert. Given a user's bookshelf and selected filters, you will provide 5 personalized book recommendations.
 
 User's Bookshelf: {{#each bookshelf}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}
 
@@ -48,8 +60,14 @@ Filters:
 {{#if bookLength}}Book Length: {{{bookLength}}}{{/if}}
 {{#if vibe}}Vibe: {{{vibe}}}{{/if}}
 
-Provide a list of book recommendations tailored to the user's preferences, considering both their bookshelf and the applied filters. Return the recommendations as a numbered list.
-`, // Modified Handlebars template
+Provide a list of book recommendations tailored to the user's preferences, considering both their bookshelf and the applied filters. Only return the book titles.
+`,
+});
+
+const detailsPrompt = ai.definePrompt({
+    name: 'bookDetailsPrompt',
+    tools: [getBookDetails],
+    prompt: `Get the details for the following book: {{{title}}}`,
 });
 
 const personalizedRecommendationsFlow = ai.defineFlow(
@@ -59,7 +77,21 @@ const personalizedRecommendationsFlow = ai.defineFlow(
     outputSchema: PersonalizedRecommendationsOutputSchema,
   },
   async input => {
-    const {output} = await personalizedRecommendationsPrompt(input);
-    return output!;
+    const titleResponse = await personalizedRecommendationsPrompt(input);
+    const titles = titleResponse.output?.recommendations || [];
+
+    const recommendationDetails = await Promise.all(
+        titles.map(async title => {
+            const detailsResponse = await detailsPrompt({ title });
+            const details = detailsResponse.output?.toolResult;
+            return {
+                title: details?.title || title,
+                author: details?.authors?.join(', ') || 'Unknown Author',
+                coverUrl: details?.thumbnailUrl || `https://picsum.photos/seed/${title.replace(/\s/g, "")}/300/450`,
+            }
+        })
+    );
+
+    return { recommendations: recommendationDetails };
   }
 );
