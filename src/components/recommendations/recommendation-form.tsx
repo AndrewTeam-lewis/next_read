@@ -1,7 +1,7 @@
 'use client';
 
-import { useFormState, useFormStatus } from 'react-dom';
-import { useEffect, useRef, useState } from 'react';
+import { useFormStatus } from 'react-dom';
+import { useActionState, useEffect, useRef, useState } from 'react';
 import {
   quickRecsAction,
   personalizedRecsAction,
@@ -52,7 +52,7 @@ export default function RecommendationForm({
       ? personalizedRecsAction
       : bookClubRecsAction;
 
-  const [state, formAction] = useFormState(action, {});
+  const [state, formAction] = useActionState(action, {});
   const { toast } = useToast();
   const formRef = useRef<HTMLFormElement>(null);
   const [titles, setTitles] = useState<string[]>([]);
