@@ -14,7 +14,7 @@ export async function fetchBookDetails(
 ): Promise<BookDetails | null> {
   const apiKey = process.env.GOOGLE_BOOKS_API_KEY;
   if (!apiKey) {
-    console.error('Google Books API key is not set.');
+    console.warn('Google Books API key is not set. Using placeholder data.');
     // In a real app, you might want to return a specific error or a default book object
     return {
         title,
