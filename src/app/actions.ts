@@ -25,15 +25,17 @@ import { bookClubs } from '@/lib/data';
 
 const quickRecsSchema = z.object({
   titles: z.array(z.string()).min(1, 'Please add at least one book.'),
-  publicationYear: z.coerce.number().optional(),
+  publicationYearStart: z.coerce.number().optional(),
+  publicationYearEnd: z.coerce.number().optional(),
   bookLength: z.string().optional(),
   vibeTags: z.array(z.string()).optional(),
 });
 
 const personalizedRecsSchema = z.object({
-    publicationYear: z.coerce.number().optional(),
-    bookLength: z.string().optional(),
-    vibe: z.string().optional(),
+  publicationYearStart: z.coerce.number().optional(),
+  publicationYearEnd: z.coerce.number().optional(),
+  bookLength: z.string().optional(),
+  vibe: z.string().optional(),
 });
 
 const bookClubRecsSchema = z.object({
@@ -54,7 +56,8 @@ export async function quickRecsAction(
   const titles = formData.getAll('titles[]');
   const rawFormData = {
     titles: titles.map(String).filter(Boolean),
-    publicationYear: formData.get('publicationYear'),
+    publicationYearStart: formData.get('publicationYearStart'),
+    publicationYearEnd: formData.get('publicationYearEnd'),
     bookLength: formData.get('bookLength'),
     vibeTags: formData.getAll('vibeTags[]').map(String).filter(Boolean),
   };
@@ -82,7 +85,8 @@ export async function personalizedRecsAction(
     formData: FormData
 ): Promise<RecommendationState> {
     const rawFormData = {
-        publicationYear: formData.get('publicationYear'),
+        publicationYearStart: formData.get('publicationYearStart'),
+        publicationYearEnd: formData.get('publicationYearEnd'),
         bookLength: formData.get('bookLength'),
         vibe: formData.get('vibe'),
     };

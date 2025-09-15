@@ -17,7 +17,8 @@ const PersonalizedRecommendationsInputSchema = z.object({
   bookshelf: z.array(
     z.string().describe('A book title on the user\'s virtual bookshelf.')
   ).describe('The user\'s virtual bookshelf.'),
-  publicationYear: z.number().optional().describe('The publication year of the book.'),
+  publicationYearStart: z.number().optional().describe('The start of the publication year range for the book.'),
+  publicationYearEnd: z.number().optional().describe('The end of the publication year range for the book.'),
   bookLength: z.string().optional().describe('The length of the book (e.g., short, medium, long).'),
   vibe: z.string().optional().describe('The vibe or type of the book (e.g., Summer Read, Classic, Adventure).'),
 });
@@ -44,7 +45,8 @@ const personalizedRecommendationsPrompt = ai.definePrompt({
   name: 'personalizedRecommendationsPrompt',
   input: {schema: z.object({
     bookshelf: z.array(z.string()),
-    publicationYear: z.number().optional(),
+    publicationYearStart: z.number().optional(),
+    publicationYearEnd: z.number().optional(),
     bookLength: z.string().optional(),
     vibe: z.string().optional(),
   })},
@@ -56,7 +58,7 @@ const personalizedRecommendationsPrompt = ai.definePrompt({
 User's Bookshelf: {{#each bookshelf}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}
 
 Filters:
-{{#if publicationYear}}Publication Year: {{{publicationYear}}}{{/if}}
+{{#if publicationYearStart}}Publication Year Range: {{{publicationYearStart}}}-{{{publicationYearEnd}}}{{/if}}
 {{#if bookLength}}Book Length: {{{bookLength}}}{{/if}}
 {{#if vibe}}Vibe: {{{vibe}}}{{/if}}
 

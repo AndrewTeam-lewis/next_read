@@ -57,7 +57,7 @@ export default function RecommendationForm({
   const formRef = useRef<HTMLFormElement>(null);
   const [titles, setTitles] = useState<string[]>([]);
   const [newTitle, setNewTitle] = useState('');
-  const [year, setYear] = useState([new Date().getFullYear()]);
+  const [yearRange, setYearRange] = useState([1950, new Date().getFullYear()]);
   const [length, setLength] = useState([1]);
   const [selectedVibes, setSelectedVibes] = useState<string[]>([]);
 
@@ -185,18 +185,19 @@ export default function RecommendationForm({
 
               <div className="space-y-4">
                 <div className="flex justify-between">
-                  <Label htmlFor="year-slider" className="text-lg font-semibold">Max Publication Year</Label>
-                  <span className="font-medium text-primary">{year}</span>
+                  <Label htmlFor="year-slider" className="text-lg font-semibold">Publication Year Range</Label>
+                  <span className="font-medium text-primary">{`${yearRange[0]} - ${yearRange[1]}`}</span>
                 </div>
                 <Slider
                   id="year-slider"
                   min={1800}
                   max={new Date().getFullYear()}
                   step={1}
-                  value={year}
-                  onValueChange={setYear}
-                  name="publicationYear"
+                  value={yearRange}
+                  onValueChange={setYearRange}
                 />
+                 <input type="hidden" name="publicationYearStart" value={yearRange[0]} />
+                 <input type="hidden" name="publicationYearEnd" value={yearRange[1]} />
               </div>
 
               <div className="space-y-4">

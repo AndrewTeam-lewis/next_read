@@ -16,10 +16,14 @@ const QuickBookRecommendationsInputSchema = z.object({
   titles: z
     .array(z.string())
     .describe('A list of book titles that the user enjoys.'),
-  publicationYear: z
+  publicationYearStart: z
     .number()
     .optional()
-    .describe('The publication year of the books (optional).'),
+    .describe('The start of the publication year range (optional).'),
+  publicationYearEnd: z
+    .number()
+    .optional()
+    .describe('The end of the publication year range (optional).'),
   bookLength: z
     .string()
     .optional()
@@ -54,7 +58,8 @@ const prompt = ai.definePrompt({
   name: 'quickBookRecommendationsPrompt',
   input: {schema: z.object({
     titles: z.array(z.string()),
-    publicationYear: z.number().optional(),
+    publicationYearStart: z.number().optional(),
+    publicationYearEnd: z.number().optional(),
     bookLength: z.string().optional(),
     vibeTags: z.array(z.string()).optional(),
   })},
@@ -67,7 +72,7 @@ Books the user enjoys:
 {{#each titles}}- {{{this}}}
 {{/each}}
 
-Publication Year: {{publicationYear}}
+Publication Year Range: {{publicationYearStart}}-{{publicationYearEnd}}
 Book Length: {{bookLength}}
 Vibe Tags: {{#each vibeTags}}- {{{this}}}
 {{/each}}`,
