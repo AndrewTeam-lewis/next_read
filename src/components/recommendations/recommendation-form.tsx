@@ -190,7 +190,7 @@ export default function RecommendationForm({
                 </div>
                 <Slider
                   id="year-slider"
-                  min={1800}
+                  min={1000}
                   max={new Date().getFullYear()}
                   step={1}
                   value={yearRange}
