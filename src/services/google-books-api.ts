@@ -24,7 +24,7 @@ export async function fetchBookDetails(
     };
   }
 
-  const url = `https://www.googleapis.com/books/v1/volumes?q=intitle:${encodeURIComponent(
+  const url = `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(
     title
   )}&key=${apiKey}`;
 
