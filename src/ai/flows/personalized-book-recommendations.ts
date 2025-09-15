@@ -87,7 +87,7 @@ const personalizedRecommendationsFlow = ai.defineFlow(
             return {
                 title: details?.title || title,
                 author: details?.authors?.join(', ') || 'Unknown Author',
-                coverUrl: details?.thumbnailUrl || `https://picsum.photos/seed/${title.replace(/\s/g, "")}/300/450`,
+                coverUrl: details?.thumbnailUrl || `https://picsum.photos/seed/${encodeURIComponent(title)}/300/450`,
             }
         })
     );
